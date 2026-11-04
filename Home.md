@@ -1,1 +1,1 @@
-Welcome to the homalg-db wiki!
+# HomAlgDB Manual
