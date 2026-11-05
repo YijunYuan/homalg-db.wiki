@@ -4,6 +4,32 @@ This is the practical runbook for a local formalization agent and the operator c
 
 Examples use a hypothetical registered paper `Example2000`, its source chapter `1`, and generated task names discovered from the local task list. Replace these values with your own source metadata. The walkthrough assumes the installation, authenticated contributor account, private source repository and accepted claim are already available.
 
+## Parallel preparation and explicit dispatch
+
+The [workflow optimization overlay](Parallel-Workflow) keeps the normal claim,
+stage and outer-session gates. A coordinator may assign disjoint node drafts to
+`homalg workspaces` workers with independent checkouts, ledgers and build state.
+This is separate from Horizon's optional native session isolation; it does not
+raise scheduler limits or enable nested task/run launches.
+
+Use `workflow prepare` for a stable authored task, verify its current inputs,
+obtain actual independent per-node reports, then `workflow review-snapshot` and
+`review-fidelity-batch` with the real provenance. Use repeated `prepare --node` to freeze one actual author's
+subset per delivery; never
+invent one author session for work written by several agents. A reviewer hash
+checker is not an independent mathematical reviewer.
+
+`homalg plan KEY --proofs deferred` persists statement-only scheduling for new
+proof tasks. Existing PROOF tasks remain unchanged. `homalg workflow next KEY`
+returns read-only recommendations; select a real ready native task explicitly.
+After the prescribed stage check and task-status action, the native lead preserves
+its evidence and returns control to Horizon. It must not manually invoke
+`after-session` or add an extra `plan --advance` as finalization. The engine runs
+the configured outer hook, including eligible advance planning. The outer
+coordinator verifies its actual scope/private, validation, evaluation and resulting
+task-state records before reporting acceptance. See the
+[complete execution sequence](Parallel-Workflow#delivering-a-task-for-independent-review).
+
 ## 1. The working surfaces
 
 | Surface | Read or write during normal work | Purpose |
@@ -128,7 +154,7 @@ horizon run ACTUAL_THEOREM_STATEMENT_TASK --rounds 1
 
 The statement author writes the literal claim, all hypotheses and a meaningful principal declaration. A theorem may still contain a named, documented `sorry` during this stage. The reviewer locks the current statement only after checking it recursively against the source and approved foundation boundary. A build establishes elaboration, not fidelity.
 
-After both definition and theorem statement groups satisfy their gates, the planner creates proof tasks. The proof agent follows the document's construction and proof route. Elementary Mathlib lemmas and approved foundations can support the argument; an unrelated equivalent theorem cannot silently replace it.
+After both definition and theorem statement groups satisfy their gates, planning with `proofs: included` creates newly eligible proof tasks. With `--proofs deferred`, continue statement/source prerequisites and retain existing proof-task state; do not dispatch a deferred proof task merely because it is still queued. The proof agent follows the document's construction and proof route. Elementary Mathlib lemmas and approved foundations can support the argument; an unrelated equivalent theorem cannot silently replace it.
 
 ```sh
 horizon run ACTUAL_PROOF_TASK --rounds 1
@@ -231,7 +257,7 @@ Before a round, configured hooks generate scoped blueprint/graph input and captu
 
 Ordinary hook stdout is empty; diagnostics go to `hooks.log`. A source-scope violation returns exit code 4 with `{"violations":["relative/path"]}`. The fork restores exactly those paths from the session's start tree, preserves allowed work, records a scope-revert ledger commit, requeues the task and reruns the hook once. It does not reset the entire repository.
 
-Do not normally invoke `after-session` by hand: its task, session directory and start/end ledger SHAs must be the real recorded interval. A guessed interval can audit the wrong changes. [Hook implementation](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py), [fork rollback contract](https://github.com/YijunYuan/homalg-horizon/blob/df21eed9a35ff3e87dde4f1031d66ee83508392b/docs/HOMALG.md).
+Do not invoke `after-session` manually inside the native lead session. An explicitly authorized external recovery operator must use the real recorded task, session directory and start/end ledger SHAs. A guessed interval can audit the wrong changes. [Hook implementation](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py), [fork rollback contract](https://github.com/YijunYuan/homalg-horizon/blob/df21eed9a35ff3e87dde4f1031d66ee83508392b/docs/HOMALG.md).
 
 ## 6. Recovery without destroying evidence
 
@@ -259,7 +285,9 @@ Do not requeue an unresolved mathematical dispute as if it had been decided. `pl
 
 `homalg publish-status KEY` sends schema-validated numeric progress to `status/KEY`, after checking current main ownership. Its normal throttle is 60 minutes (`HOMALG_STATUS_MIN`); `--force` bypasses the interval, not ownership checks. It neither uploads source pages nor proves a claim is still active without the remote check.
 
-`homalg backup` exports owned document discussions and pushes contribution work to `backup/<login>/work` on the configured private destination. Its normal throttle is 360 minutes; `--force` requests an immediate attempt. The destination must differ from public origin. Private transcription commits also remain available locally when their push fails. Inspect the returned `backed_up`/`published` result rather than treating process success as proof of a remote update.
+For the [local backup-routing follow-up](Manual-Version-and-Coverage#backup-routing-follow-up), `homalg backup` commits changed owned-document archive paths in `.archon-horizon/vcs/workspace.git` when that ledger exists, then pushes the exact source commit to `backup/<login>/work`. This route preserves user Git HEAD/index; a checkout without a ledger retains ordinary user-Git backup behavior. Invalid/symlinked ledgers or inherited repository/index redirection are refused. Resolve a named remote read-only through the user's checkout; the selected work-backup target must be single and distinct from all configured public-origin fetch/push URLs.
+
+The private literature checkout first pushes its own current named branch to its own origin from its own working directory. A later work-backup failure does not undo that push or local commits. The normal throttle is 360 minutes; `--force` requests an immediate attempt and never enables force-push. Inspect `backed_up`, `reason`, `operation`, `source` and `source_commit`. A divergent old backup branch is a non-fast-forward failure to resolve deliberately, not permission to rewrite remote history. Numeric status publication is a separate command with its own `published` result. The [CLI contract](CLI-Lifecycle#homalg-backup) and installed source revision determine which routing is active.
 
 Full related inbox records and graph comments are archived under `literature/KEY/run-log/` during submission. These discussions can become public with the PR. Raw harness transcripts, page images and full-page private transcription files are not that archive. Keep private material out of publishable discussion records. [Publication implementation](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/publishing.py).
 
@@ -331,7 +359,9 @@ This is the subset used by the HomAlg workflow; consult the installed `--help` b
 | `horizon task comment ID --body '...'` | Add a concise progress note |
 | `horizon task set ID --status queued` | Explicitly requeue after a resolved blocker |
 | `horizon run ID --rounds 1` | Run a selected generated task |
-| `horizon run '*' --rounds 1` | Run eligible queued tasks |
+| `horizon run '*' --rounds 1` | Run eligible queued tasks; explicit selection is preferred when proof work is deferred |
+| `horizon run '*' --rounds 50` | Long unattended run; in isolated mode it runs `max_parallel_sessions` concurrent lanes |
+| `horizon run '*' --lanes N --rounds 50` | Explicit lane count; see [Parallel Workflow](Parallel-Workflow#concurrent-lanes) |
 | `horizon run ID --dry-run` | Inspect dispatch without launching a session |
 | `horizon run --resume latest` | Resume an interrupted run or append rounds according to run state |
 | `horizon ps --json`, `ps --kill RUN` | Inspect or deliberately stop an identified run |
@@ -363,6 +393,6 @@ horizon freeze remove file 'HomAlg/Example2000/Def_object.lean'
 
 Freeze commands change local configuration and apply at dispatch boundaries. They are useful when a reviewed API must remain stable, but an agent must not remove an operator's freeze to make its own task runnable. A textual inbox protection does not provide the same mechanical dispatch enforcement.
 
-`homalg blueprint-tex --active` followed by `horizon graph -p HomAlg sync` regenerates/imports the graph projection at an authorized boundary. During isolated concurrent sessions the hooks own this shared generation; do not regenerate it from an isolated child checkout. Local graph `add review` attachments can communicate a Maths/Lean judgment, but only the HomAlg fidelity command writes the required source lock. Graph review publication and generic GitHub synchronization are outside the autonomous mathematical-session workflow.
+`homalg blueprint-tex --active` followed by `horizon graph -p HomAlg sync` regenerates/imports the graph projection at an authorized boundary. During isolated concurrent sessions the hooks own the canonical projection; an isolated checkout holds its own copies of `hgraph/` and `blueprint/`, so regenerating there updates only that session's view. Local graph `add review` attachments can communicate a Maths/Lean judgment, but only the HomAlg fidelity command writes the required source lock. Graph review publication and generic GitHub synchronization are outside the autonomous mathematical-session workflow.
 
 The dashboard contains private session data. Keep it on loopback unless an operator deliberately configures a protected remote access path. A static dashboard export is private diagnostic output, not the public HomAlgDB site; consult [Security and Privacy](Security-and-Privacy) before exporting or sharing it.

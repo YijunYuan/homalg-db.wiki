@@ -4,7 +4,9 @@ HomAlgDB turns mathematical literature into an inspectable database of source st
 
 **[Open the website](https://yijunyuan.github.io/homalg-db/)** · **[Source repository](https://github.com/YijunYuan/homalg-db)** · **[Install locally](Installation-and-Quick-Start)** · **[CLI command directory](CLI-Reference)** · **[Troubleshooting](Troubleshooting)**
 
-This edition was checked on **November 4, 2026**, against source commit [`553c318`](https://github.com/YijunYuan/homalg-db/tree/553c3187b3f572cb1d6ed2cfcbef94a87f42715a) and HomAlg Horizon fork `0.1.5+homalg.1`. It documents existing behavior, including implementation limits, rather than treating every original requirement as an available feature. [Version and coverage](Manual-Version-and-Coverage) records the compatibility and verification boundary.
+The historical baseline was checked on **November 4, 2026**, against source commit [`553c318`](https://github.com/YijunYuan/homalg-db/tree/553c3187b3f572cb1d6ed2cfcbef94a87f42715a) and HomAlg Horizon fork `0.1.5+homalg.1`. It documents existing behavior, including implementation limits, rather than treating every original requirement as an available feature. [Version and coverage](Manual-Version-and-Coverage) records the compatibility and verification boundary.
+
+The [workflow optimization source update](Manual-Version-and-Coverage#workflow-optimization-overlay) adds isolated workers, frozen author/review handoffs and per-node batch registration. Follow [Parallel Workflow](Parallel-Workflow) for the actual sequence and remaining final gates.
 
 ## Choose a starting point
 
@@ -13,6 +15,7 @@ This edition was checked on **November 4, 2026**, against source commit [`553c31
 | Browse papers, read the Blueprint and interpret node colors | [Website User Guide](Website-User-Guide) | [Status and Fidelity](Status-and-Fidelity) |
 | Preview the site on my computer | [Installation and Quick Start](Installation-and-Quick-Start) | [Local Deployment](Local-Deployment) |
 | Let a local agent claim and formalize a paper | [Task Claiming and Collaboration](Task-Claiming-and-Collaboration) | [Agent Workflows](Agent-Workflows), [Authoring and Formalization](Authoring-and-Formalization) |
+| Coordinate parallel authors and independent reviewers | [Parallel Workflow](Parallel-Workflow) | [CLI Workflow](CLI-Workflow) |
 | Know when I personally need to act | [Human Intervention and Reviews](Human-Intervention-and-Reviews) | [Security and Privacy](Security-and-Privacy) |
 | Find a command, its options, output or side effects | [CLI Reference](CLI-Reference) | The linked command-category page |
 | Integrate with the local service | [HTTP API Reference](HTTP-API-Reference) | [Local Deployment](Local-Deployment), [Data Contracts](Document-and-Data-Contracts) |
@@ -66,7 +69,7 @@ Three records must remain distinct: a **public document claim**, a **local task*
 
 ### Command-line API
 
-The [CLI Reference](CLI-Reference) indexes **all 59 executable subcommands** and the six command groups. Every command has syntax, arguments/options, defaults, effects, prerequisites, output behavior, examples and complete captured help.
+The [CLI Reference](CLI-Reference) indexes **70 executable subcommands** and eight command groups in the workflow source overlay; the historical baseline had 59 and six. Every command has syntax, arguments/options, defaults, effects, prerequisites, output behavior, examples and complete captured help.
 
 - [CLI: Pipeline](CLI-Pipeline) — extraction, compiled export, index/site data, SQLite, server and validation.
 - [CLI: Authoring](CLI-Authoring) — document/node creation, metadata maintenance, foundations, disputes, fidelity, taxonomy and migration.

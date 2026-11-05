@@ -1,8 +1,10 @@
 # CLI Reference
 
-This handbook documents every command registered by HomAlgDB at [revision 553c318](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/cli.py): **59 leaf commands, six command groups, and the root command**. It is based on the actual Click definitions, complete help output and implementations, rather than a prospective command list. The installed package version at this revision is 0.1.0; the source commit is the more precise compatibility boundary.
+The historical baseline documents every command registered by HomAlgDB at [revision 553c318](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/cli.py): **59 leaf commands, six command groups, and the root command**. It is based on the actual Click definitions, complete help output and implementations, rather than a prospective command list. The installed package version at this revision is 0.1.0; the source commit is the more precise compatibility boundary.
 
 Start with [Installation and Quick Start](Installation-and-Quick-Start). For conceptual workflows see [Authoring and Formalization](Authoring-and-Formalization), [Agent Workflows](Agent-Workflows), and [Task Claiming and Collaboration](Task-Claiming-and-Collaboration).
+
+The [workflow optimization overlay](Manual-Version-and-Coverage#workflow-optimization-overlay) extends the actual source tree to **70 leaf commands and eight groups**. Its new [workflow/worker commands](CLI-Workflow), [batch review commands](CLI-Authoring#workflow-optimization-additions), and [plan proof-mode option](CLI-Engine#homalg-plan) are documented separately from the older pinned evidence.
 
 ## Invocation and command placement
 
@@ -185,9 +187,23 @@ No CLI flag automatically grants GitHub permission, bypasses a claim on a real d
 | `homalg unused-imports` | [Authoring](CLI-Authoring#homalg-unused-imports) | Diagnostic; can compile temporary candidates |
 | `homalg validate` | [Pipeline](CLI-Pipeline#homalg-validate) | Validation; can compile and write build artifacts |
 
+| `homalg workflow next` | [Workflow](CLI-Workflow#homalg-workflow-next) | Read-only eligible-task ordering |
+| `homalg workflow prepare` | [Workflow](CLI-Workflow#homalg-workflow-prepare) | Fresh compile/validation and frozen author delivery |
+| `homalg workflow review-snapshot` | [Workflow](CLI-Workflow#homalg-workflow-review-snapshot) | Final input snapshot after real reports |
+| `homalg workflow verify` | [Workflow](CLI-Workflow#homalg-workflow-verify) | Read-only current author-input verification |
+| `homalg workspaces check` | [Workflow](CLI-Workflow#homalg-workspaces-check) | Real isolated compilation and check evidence |
+| `homalg workspaces create` | [Workflow](CLI-Workflow#homalg-workspaces-create) | Isolated node-worker checkout and ownership |
+| `homalg workspaces promote` | [Workflow](CLI-Workflow#homalg-workspaces-promote) | Idle scoped integration into source ledger |
+| `homalg workspaces retire` | [Workflow](CLI-Workflow#homalg-workspaces-retire) | Idle draft ownership release; checkout/evidence retained |
+| `homalg workspaces status` | [Workflow](CLI-Workflow#homalg-workspaces-status) | Read-only draft-worker status |
+| `homalg review-fidelity-snapshot` | [Authoring](CLI-Authoring#homalg-review-fidelity-snapshot) | Local frozen inputs; no approval or compilation |
+| `homalg review-fidelity-batch` | [Authoring](CLI-Authoring#homalg-review-fidelity-batch) | Fresh single batch export and per-node agent locks |
+
 ## Command groups
 
 Groups organize subcommands and inherit the common options. Invoking a group alone does not execute a mutation; consult its help for available children. Each complete help listing below was collected without running a leaf operation.
+
+The added `workflow` and `workspaces` group help appears in [CLI Workflow](CLI-Workflow). The historical root/group captures below retain the earlier baseline; use the current executable for the complete updated root menu.
 
 ### homalg root
 
@@ -425,6 +441,7 @@ Commands:
 - [CLI Engine](CLI-Engine): doctor, initialization, build, private baseline, blueprint, planning and scopes.
 - [CLI Lifecycle](CLI-Lifecycle): hooks, status publication, backup, synchronization and escalation.
 - [CLI Literature](CLI-Literature): private checkout, PDFs and visual transcription.
+- [CLI Workflow](CLI-Workflow): frozen deliveries, read-only scheduling advice and isolated draft workers.
 - [CLI Evolution](CLI-Evolution): bundles, model execution, imports and editorial review.
 
 For recovery by symptom, see [Troubleshooting](Troubleshooting). For publishing/deployment responsibilities, see [Maintenance and Publishing](Maintenance-and-Publishing).

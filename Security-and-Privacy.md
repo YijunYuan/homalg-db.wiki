@@ -30,7 +30,11 @@ HomAlg's task contracts prohibit sending remote issues/messages during an autono
 
 The before-round snapshot captures recoverable private-source bytes. Scope enforcement and the after-session hook can restore forbidden changes without discarding unrelated preexisting staged, unstaged or untracked private work. Do not replace this with `git reset --hard` or deletion of the private checkout.
 
-Backups and status publication have different destinations and contents. `homalg backup` rejects the public origin as its private destination, but users must still choose appropriate remote visibility and account permissions. Logs/discussions can contain source text or sensitive context. A throttled call reporting success can mean no new backup was written; inspect `backed_up`/reason fields.
+Backups and status publication have different destinations and contents. The [local backup-routing follow-up](Manual-Version-and-Coverage#backup-routing-follow-up) uses the existing source ledger for archive commits and work-backup pushes, preserving user Git HEAD/index on that route. A missing ledger retains the ordinary user-Git behavior; invalid or redirected ledger routing is refused. Private source Git remains separate and pushes from its own checkout to its own origin.
+
+The selected work-backup target must be a single destination and must not match any configured public-origin fetch/push URL. These checks do not establish remote visibility, permissions or universal URL equivalence. Logs/discussions can contain source text or sensitive context. All pushes remain non-forced; divergent backup history requires explicit investigation, not a force-push workaround. Inspect `backed_up`, `reason`, `source_commit` and failed `operation`: local commits and an earlier successful private push can remain after a later failure. A throttled call can mean no new backup was written.
+
+This preservation contract applies to the corrected route, not every earlier run. The legacy run0012 hook did create a local archive commit in user Git before its later backup attempt failed. Its history was retained; the fix does not erase that incident. Historical worker-test preservation results remain limited to those tests.
 
 Keep the private remote URL as an SSH URL or other non-secret identifier. Do not put a token in `.homalg/literature-url` or shell examples that may be captured in transcripts.
 

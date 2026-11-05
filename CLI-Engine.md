@@ -247,6 +247,8 @@ Create newly eligible T, INV, DAG, CITED, STMT and PROOF tasks while preserving 
 
 --early-review-ok writes early-review evidence only after completed first definitions and confirmed foundations. --by is required in this mode. With --session, enabled independent policy requires --author-session and independent satisfactory first-definition locks. Without --session it invokes the guarded human confirmation path; --author-session alone is invalid. It cannot silently replace human early-review evidence.
 
+The [workflow optimization overlay](Manual-Version-and-Coverage#workflow-optimization-overlay) adds `--proofs deferred|included`. The mode persists in the plan overlay and is inherited by `--advance`; no prior mode defaults to `included`. Deferred mode prevents new PROOF tasks but leaves existing tasks and their statuses/scopes untouched. Use [workflow next](CLI-Workflow#homalg-workflow-next) and explicit task selection to avoid dispatching old deferred proof tasks.
+
 ### Arguments and options
 
 | Argument or option | Type | Required by parser | Default when omitted | Repeat | Meaning |
@@ -262,6 +264,7 @@ Create newly eligible T, INV, DAG, CITED, STMT and PROOF tasks while preserving 
 | `--session` | text | no | omitted | no | Actual review/transcription session identifier, except after-session where it is a session-directory path. |
 | `--author-session` | text | no | omitted | no | Actual author session distinct from the independent reviewer session. |
 | `--no-claim` | flag | no | `false` | no | Bypass claims only for documents explicitly typed synthetic. |
+| `--proofs` | choice: deferred, included | no | inherited; otherwise included | no | Persist future proof-task planning; do not cancel existing tasks. |
 | `--help` | flag | no | false | no | Show help and exit without executing the operation. |
 
 ### Example
@@ -278,7 +281,7 @@ homalg plan Example2026 --early-review-ok --by REVIEWER --session REVIEW_SESSION
 **Implementation:** [CLI definition](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/cli_engine.py#L96), [planning.py](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/planning.py).
 
 <details>
-<summary>Complete help output from this revision</summary>
+<summary>Complete help captured from the workflow implementation</summary>
 
 ```text
 Usage: homalg plan [OPTIONS] KEY
@@ -286,10 +289,10 @@ Usage: homalg plan [OPTIONS] KEY
   Create newly eligible tasks; existing statuses and scopes remain intact.
 
 Options:
-  --repo DIRECTORY       Checkout root; by default search upward from the
-                         working directory.
-  --json                 Write a machine-readable JSON report.
-  --strict               Fail on warnings as well as errors.
+  --repo DIRECTORY              Checkout root; by default search upward from the
+                                working directory.
+  --json                        Write a machine-readable JSON report.
+  --strict                      Fail on warnings as well as errors.
   --chapters TEXT
   --advance
   --early-review-ok
@@ -297,7 +300,9 @@ Options:
   --session TEXT
   --author-session TEXT
   --no-claim
-  --help                 Show this message and exit.
+  --proofs [deferred|included]  Persist whether future planning creates proof
+                                tasks; existing tasks are unchanged.
+  --help                        Show this message and exit.
 ```
 
 </details>

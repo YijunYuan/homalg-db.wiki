@@ -4,6 +4,17 @@ HomAlgDB's current policy allows independent agents to perform routine source-fi
 
 This page describes the enabled policy at [`553c3187b3f572cb1d6ed2cfcbef94a87f42715a`](https://github.com/YijunYuan/homalg-db/tree/553c3187b3f572cb1d6ed2cfcbef94a87f42715a). It supersedes older instructions that make all first-chapter or foundation reviews human-only. Read [Status and Fidelity](Status-and-Fidelity) for displayed states and [Agent Workflows](Agent-Workflows) for stage sequencing.
 
+## Batch registration retains individual decisions
+
+The [workflow update](Parallel-Workflow) separates author delivery, actual
+independent reports and final report/input snapshots. `review-fidelity-batch`
+requires a current satisfactory report for every selected node and the same
+actual author/reviewer provenance; split batches when identities differ. Its
+fresh shared export does not waive required honesty review or manufacture a
+satisfactory verdict. There is no batch `--human` mode, and a snapshot has no
+approval authority. Unresolved mathematical/source questions and protected
+human records keep the existing human guards.
+
 ## 1. Decide who should act
 
 | Situation | Who may perform the next action | Required evidence or limit |

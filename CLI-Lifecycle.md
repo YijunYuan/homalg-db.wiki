@@ -8,6 +8,20 @@ Session completion, numeric status, private backup, synchronization and explicit
 
 **Examples:** examples ending in `--help` deliberately print usage without carrying out the illustrated mutation. Remove it only when the stated preconditions hold and the effects are intended. Uppercase identities/session/commit placeholders must be replaced with real values; Example2026 is an illustrative document, not promised fixture data.
 
+## Parallel preparation still uses the session lifecycle
+
+Worker promotion, frozen author handoffs and batch fidelity registration do not
+replace the session lifecycle. After its prescribed stage check and task-status
+action, the native lead preserves its evidence and returns control to Horizon.
+It must not manually invoke `after-session` or add an extra `plan --advance` as
+finalization. The engine runs the configured outer hook, including eligible
+advance planning. The outer coordinator verifies its actual private/scope,
+validation, evaluation and resulting task-state records before reporting acceptance;
+an exit-zero hook can still defer publication or backup. Explicitly authorized
+external recovery retains its separate protocol with actual session identities,
+directories and ledger boundaries instead of fabricated native-run metadata. See the
+[execution sequence](Parallel-Workflow#delivering-a-task-for-independent-review).
+
 ## Commands
 
 - [homalg after-session](#homalg-after-session)
@@ -24,7 +38,7 @@ Session completion, numeric status, private backup, synchronization and explicit
 Usage: homalg after-session [OPTIONS]
 ```
 
-Run the configured session completion hook using task ID, session directory and exact ledger bounds. It first checks public scope. Violations produce bare JSON and exit 4 before routine processing. The hook reconciles/rolls back private writes against the snapshot, regenerates/extracts/exports, validates, writes local overlays, creates local inbox diagnostics, evaluates task completion, updates attempts and plans newly eligible tasks.
+Run the configured session completion hook using task ID, session directory and exact ledger bounds. It first checks public scope. Violations produce bare JSON and exit 4 before routine processing. The hook reconciles/rolls back private writes against the snapshot, regenerates/extracts/exports, validates, writes local overlays, creates local inbox diagnostics, evaluates task completion, updates attempts and plans newly eligible tasks. When a node-granular statement unit with a generated objective fails only on some primaries, the hook settles it: it narrows the unit to the passing primaries, re-runs the identical evaluation, accepts the narrowed unit and releases the rest to planning (see [Parallel Workflow](Parallel-Workflow#node-level-settlement)). Settlement never runs when document validation failed.
 
 Progress is evidence-based; three consecutive sessions without evidence progress can block a task and notify the local inbox. It then attempts numeric publication and private backup, logging deferred network failures rather than converting them into false publication success.
 
@@ -86,9 +100,13 @@ Options:
 Usage: homalg backup [OPTIONS]
 ```
 
-Archive owned-document discussions into the current work branch, committing changed archive paths, then push private source history and the work snapshot only to the private backup destination. The work backup branch is backup/LOGIN/work. This may mutate the current Git history even though it is not a public formalization submission.
+The [local backup-routing follow-up](Manual-Version-and-Coverage#backup-routing-follow-up) changes the source-history selection; it is not present in the older pinned implementation below. When `.archon-horizon/vcs/workspace.git` exists, archive owned-document discussions and commit only changed archive paths in that source ledger, then push its exact source commit to `backup/LOGIN/work` on the private work-backup destination. This route preserves the user's Git HEAD and index. Without a ledger, the ordinary user-Git backup route remains. An invalid or symlinked ledger, or inherited Git repository/index redirection, is refused rather than silently selecting user Git.
 
-Remote selection uses HOMALG_BACKUP_REMOTE, then .homalg/literature-url, then private literature origin. A destination equal to public origin is rejected. Requires cached login. Normal interval is 360 minutes; --force bypasses throttling. Remote failures retain local commits and return backed_up false with a reason. Inspect that field; exit 0 does not guarantee a successful push.
+Remote selection remains `HOMALG_BACKUP_REMOTE`, then `.homalg/literature-url`, then private literature origin. A remote name is resolved read-only from the user's checkout to one push destination; multiple configured push destinations are refused. The selected work-backup destination must differ from every configured public-origin fetch and push URL. These checks do not authenticate repository visibility, account permissions or every possible equivalent URL spelling.
+
+The private literature checkout is a separate operation: from its own working directory and Git history, push its current named branch to its own origin. Then push the source ledger (or the legacy user-Git source when no ledger exists) to the work-backup destination. Local commits and a completed private-source push can remain if the later work-backup push fails.
+
+Requires cached login. The normal interval is 360 minutes; `--force` bypasses throttling, never fast-forward or destination checks. Pushes are never forced. A non-fast-forward rejection returns `backed_up: false`, `reason: non-fast-forward` and the failed `operation`. Preserve both histories and investigate the divergence before an explicitly authorized recovery; do not reset or force-push an old backup branch. Exit 0 alone does not establish a successful push.
 
 ### Arguments and options
 
@@ -106,11 +124,11 @@ Remote selection uses HOMALG_BACKUP_REMOTE, then .homalg/literature-url, then pr
 homalg backup --help
 ```
 
-**Result data:** backed_up; success includes documents and archived paths; no-op/failure includes reason.
+**Result data:** `backed_up`; successful or attempted push results identify `source` (`ledger` or `user-git`) and `source_commit`. Success also includes documents and archived paths. Failed pushes include `reason` and `operation` (`private-source-push` or `work-backup-push`); throttled no-ops may contain only `backed_up: false` and `reason: throttled`.
 
-**Common errors:** Missing login/private destination, public-origin destination, invalid archive state. Network failures are reported as deferred result data.
+**Common errors:** Missing login/private destination, public-origin or multiple push destinations, invalid/symlinked ledger, redirected Git environment, invalid archive state, or non-fast-forward rejection. Network/Git push failures are reported as deferred result data; local effects are retained.
 
-**Implementation:** [CLI definition](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/cli_lifecycle.py#L60), [lifecycle.py](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py).
+**Implementation:** [CLI definition](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/cli_lifecycle.py#L60), [lifecycle.py](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py). The local follow-up is confined to `tools/homalg/lifecycle.py` and its regression tests; see the [companion publication-boundary document](https://github.com/YijunYuan/homalg-db/blob/main/docs/ENGINE.md#publication-boundary). That moving document link is a location reference, not evidence that the local fix has been published.
 
 <details>
 <summary>Complete help output from this revision</summary>

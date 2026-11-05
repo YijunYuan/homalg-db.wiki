@@ -4,6 +4,16 @@ HomAlgDB records three different judgments: whether the listed Lean declarations
 
 This reference describes the exact shared algorithm at commit `553c3187b3f572cb1d6ed2cfcbef94a87f42715a`. The implementation is [status.py](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/status.py), used by the index and runtime state. Field syntax is in [Node Metadata Reference](Node-Metadata-Reference); review procedures are in [Human Intervention and Reviews](Human-Intervention-and-Reviews).
 
+## Preparation states are not node fidelity
+
+Worker status, a successful local check, `ready_for_review`, and a current frozen
+snapshot describe preparation evidence. They do not set a node's mathematical
+status or establish source fidelity. Batch registration retains each node's own
+report, provenance and compiled hashes. Changed inputs invalidate the relevant
+handoff; an unsatisfactory node cannot inherit another node's verdict. A
+successful stage check also remains distinct from the completed outer hook and
+resulting task state. See [Parallel Workflow](Parallel-Workflow).
+
 ## The three status layers
 
 | Layer | Location | Question answered |

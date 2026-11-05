@@ -23,6 +23,8 @@ Source scaffolds, foundations, fidelity locks, disputes, maintenance and taxonom
 - [homalg new-node](#homalg-new-node)
 - [homalg prune-check](#homalg-prune-check)
 - [homalg review-fidelity](#homalg-review-fidelity)
+- [homalg review-fidelity-snapshot](#homalg-review-fidelity-snapshot)
+- [homalg review-fidelity-batch](#homalg-review-fidelity-batch)
 - [homalg review-summary](#homalg-review-summary)
 - [homalg status](#homalg-status)
 - [homalg taxonomy apply-merges](#homalg-taxonomy-apply-merges)
@@ -1176,6 +1178,114 @@ Options:
   --strict          Fail on warnings as well as errors.
   --doc TEXT
   --help            Show this message and exit.
+```
+
+</details>
+
+## Workflow optimization additions
+
+The following commands are part of the [source overlay](Manual-Version-and-Coverage#workflow-optimization-overlay); the older pinned links above describe the historical baseline.
+
+## homalg review-fidelity-snapshot
+
+**Effects:** Local final input-snapshot creation; no compilation or lock change.
+
+Freezes current reports and compilation inputs for a unique ordered node set from one document. The snapshot is evidence of inputs only. Use workflow review-snapshot when a successful author handoff must also be checked.
+
+### Arguments and options
+
+| Argument or option | Type | Required by parser | Default when omitted | Repeat | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `--repo` | directory | no | `omitted` | no | Explicit checkout root; otherwise search upward. |
+| `--json` | flag | no | `false` | no | Emit the common machine-readable report. |
+| `--strict` | flag | no | `false` | no | Fail on warning findings; does not invent missing checks. |
+| `NODE_IDS` | text | yes | `—` | yes | Unique nonempty node IDs from one document. Order must match a supplied snapshot. |
+| `--out` | file | yes | `—` | no | New evidence file below this checkout’s build/; existing files and symlink escapes are refused. |
+| `--help` | flag | no | `false` | no | Show this message and exit. |
+
+### Example
+
+```sh
+homalg review-fidelity-snapshot --help
+```
+
+This example captures syntax only; follow the actual [execution sequence](Parallel-Workflow#delivering-a-task-for-independent-review) with real task/node/session values.
+
+**Result data:** Version-1 fidelity-input-snapshot with repo, ordered node_ids, compilation and reports.
+
+**Common errors:** Missing/duplicate/mixed-document nodes, missing report, output outside build/ or existing evidence.
+
+<details>
+<summary>Complete help captured from the workflow implementation</summary>
+
+```text
+Usage: homalg review-fidelity-snapshot [OPTIONS] NODE_IDS...
+
+  Freeze current review/build inputs without approving or compiling anything.
+
+Options:
+  --repo DIRECTORY  Checkout root; by default search upward from the working
+                    directory.
+  --json            Write a machine-readable JSON report.
+  --strict          Fail on warnings as well as errors.
+  --out FILE        [required]
+  --help            Show this message and exit.
+```
+
+</details>
+
+## homalg review-fidelity-batch
+
+**Effects:** Fresh document build/export and per-node agent review-lock registration.
+
+Requires enabled independent-agent policy and a current satisfactory report for each node, including required honesty evidence. All nodes use the same actual author/reviewer provenance; split batches when it differs. Performs one fresh build/export per batch, prechecks every node, then writes distinct locks under the shared workspace lock. --snapshot is optional at the parser but should bind coordinated registration. There is no --human mode; protected human records retain their separate guards.
+
+### Arguments and options
+
+| Argument or option | Type | Required by parser | Default when omitted | Repeat | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `--repo` | directory | no | `omitted` | no | Explicit checkout root; otherwise search upward. |
+| `--json` | flag | no | `false` | no | Emit the common machine-readable report. |
+| `--strict` | flag | no | `false` | no | Fail on warning findings; does not invent missing checks. |
+| `NODE_IDS` | text | yes | `—` | yes | Unique nonempty node IDs from one document. Order must match a supplied snapshot. |
+| `--by` | text | yes | `—` | no | Actual checker, integrator or reviewer identity for this operation. |
+| `--session` | text | yes | `—` | no | Actual independent reviewer session. |
+| `--author-session` | text | yes | `—` | no | Actual author session; must differ from the actual independent reviewer session. |
+| `--note` | text | no | `` | no | Optional explanatory audit note. |
+| `--snapshot` | file | no | `omitted` | no | Previously frozen final input snapshot; must match the selected nodes and all current inputs. |
+| `--help` | flag | no | `false` | no | Show this message and exit. |
+
+### Example
+
+```sh
+homalg review-fidelity-batch --help
+```
+
+This example captures syntax only; follow the actual [execution sequence](Parallel-Workflow#delivering-a-task-for-independent-review) with real task/node/session values.
+
+**Result data:** locks: one current compiled fidelity lock per node.
+
+**Common errors:** Self-review, stale snapshot/report/input, unsatisfactory/missing review, protected human record, changed source during export/write, compile failure or unfinished transaction journal.
+
+<details>
+<summary>Complete help captured from the workflow implementation</summary>
+
+```text
+Usage: homalg review-fidelity-batch [OPTIONS] NODE_IDS...
+
+  Register genuine independent reviews in one document with one fresh export.
+
+Options:
+  --repo DIRECTORY       Checkout root; by default search upward from the
+                         working directory.
+  --json                 Write a machine-readable JSON report.
+  --strict               Fail on warnings as well as errors.
+  --by TEXT              [required]
+  --session TEXT         [required]
+  --author-session TEXT  [required]
+  --note TEXT
+  --snapshot FILE
+  --help                 Show this message and exit.
 ```
 
 </details>

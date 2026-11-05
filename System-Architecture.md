@@ -4,6 +4,18 @@ HomAlgDB is a database of source-faithful mathematical formalizations. A documen
 
 This page describes release commit `553c3187b3f572cb1d6ed2cfcbef94a87f42715a`. Source links throughout this manual are pinned to that commit. Start with [Installation and Quick Start](Installation-and-Quick-Start) for commands, [Authoring and Formalization](Authoring-and-Formalization) for working practice, and [Node Metadata Reference](Node-Metadata-Reference) for the complete authored record.
 
+## Isolated preparation and serial acceptance
+
+The [workflow overlay](Parallel-Workflow) adds three local evidence surfaces:
+isolated draft workers, author handoffs frozen before independent review, and
+strict input snapshots frozen after completed reports. A worker owns its own
+checkout/ledger/build directory; canonical integration and per-node batch
+registration remain coordinated transactions. The latter shares one fresh
+compile/export while preserving separate current review records. Cooperating
+locks and input rechecks detect stale work; they do not make all source files
+operating-system read-only. Neither transaction changes the protected approval,
+private-source, scope or final session gates.
+
 ## The four cooperating components
 
 | Component | Responsibility | Inputs | Outputs |
@@ -123,6 +135,29 @@ Detailed field contracts and required lengths appear in [Schema Field Inventory]
 Schemas catch malformed fields, unknown properties, enum violations and formats. Semantic checks add identity/path alignment, source inventory coverage, known vocabulary, graph acyclicity, declaration existence, bridge witnesses, citation evidence, source-proof-route fidelity, review freshness and collaboration policy. Compiled Lean checks mathematical term acceptance under its actual assumptions; source and honesty reviews check whether those assumptions and statements are the intended ones.
 
 Unavailable private-source, compiled or PR context is reported as skipped coverage. A zero-error local command with skipped checks is not equivalent to a reviewed PR, nor is a successful build a source-fidelity approval. See [Status and Fidelity](Status-and-Fidelity) for the exact priority rules and [Human Intervention and Reviews](Human-Intervention-and-Reviews) for the approval boundaries.
+
+## Repeated reads within one operation
+
+The [planning follow-up](Manual-Version-and-Coverage#planning-and-status-history-follow-up)
+reuses two kinds of input in the companion HomAlg tooling. In one validation
+`Context`, each document's already-fetched status ref is resolved to an immutable
+commit object ID and its schema-valid publication history is read once. A missing
+ref remains absent for that context. A new context reads the then-available ref
+with its own schema store. This is local Git reading, with no network fetch or
+persistent/process-wide cache. Each node still receives the applicable scope
+test; claim, policy, evaluation time and effective expiry are evaluated from the
+current context inputs, not reused as cached decisions.
+
+Within one `unlocked_tasks` call, authored node headers and inventory occurrence
+ranks are read once. Each proposal still selects its own primary, cited and
+immediate auxiliary nodes and sorts that selection by the same source-order
+rules. All task kinds retain their `node_ids` and rendered objectives. A new
+planning call, or a standalone `scope_nodes` call, reads the inputs again.
+
+These in-memory inputs are separate from author/review handoffs and compiled
+exports. Task evaluation, fast/full validation, transcription reconciliation,
+proof deferral, review gates and all three export input snapshots remain in
+place. An input reused during one operation is not a cached acceptance verdict.
 
 ## Implementation caveats at this release
 

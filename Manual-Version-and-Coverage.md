@@ -1,6 +1,178 @@
 # Manual Version and Coverage
 
-This English manual describes the implemented system at the revisions below. It was prepared and checked on **November 4, 2026**. Source links are pinned so later development does not silently change the evidence behind an instruction.
+This English manual describes the implemented system at the revisions below. It was prepared and checked on **November 4, 2026**. Historical source links are pinned so later development does not silently change their evidence. Local follow-ups and moving document-location links are explicitly identified below.
+
+## Workflow optimization overlay
+
+The November 4 workflow update adds implemented source commands and revised role
+instructions on top of the historical baseline below. Its development base is
+main `0975e717`; the fork text starts from `df21eed9a35ff3e87dde4f1031d66ee83508392b`.
+The fully tested local main source-ledger revision is
+`07918961bed4584f611d3bc8b2b406d5b78ee9d5` (runtime `e016d48` includes the
+registration-cache fix). The fork instruction ledger revision is
+`15430cf32fae1e62cb83934689328e2be4c44ec9`. These revisions are local and were not
+published remotely as part of this validation; no remote commit link or updated
+release availability is implied. Documentation-only follow-up commits record the
+results. A future publication must identify its released revision. The engine
+version remains `0.1.5+homalg.1`; an unchanged version does not mean an older
+installed wheel contains these source changes.
+
+The actual updated Click tree contains **70 leaf commands and eight groups**.
+The update adds four `workflow` commands, five `workspaces` commands, two fidelity
+snapshot/batch commands and `plan --proofs`. The 14 new/changed safe help captures
+cover the eleven added leaf commands, two groups and planning. Older pinned help,
+counts and acceptance records below remain evidence for their stated revision.
+See [Parallel Workflow](Parallel-Workflow) and [CLI Workflow](CLI-Workflow) for
+execution order, input freshness and failure/recovery boundaries.
+
+Local validation distinguishes temporary-Git regression tests from real Lean
+execution. A synthetic two-worker rehearsal used real Horizon `0.1.5+homalg.1`
+and Lean `4.35.0`, verified overlapping check intervals and independent build/
+lock storage, and promoted each owned file serially without changing the user's
+Git HEAD/index. This is infrastructure fixture evidence, not acceptance of a
+paused literature project or a claim of production speedup. A later complete
+fixture chain, after the receipt fix, verified author preparation, actual fixture
+reports, snapshots, mismatched-author refusal, batch registration and handoff
+reverification. Preparation took 10.73 s and registration 12.77 s, each with a
+fresh build/export. The older 10.55 s batch versus 25.78 s sequential comparison
+belongs to an earlier warmed implementation round and is not a final-version
+speedup measurement.
+
+Final local acceptance at the main revision above passed:
+
+- `make test`: 509 Python tests passed, 17 skipped and one existing Starlette/httpx
+  deprecation warning; 38 site tests passed. Security, Ruff, formatting, generated
+  types, lint and fixture checks passed.
+- `make validate`: exit 0, four documents and 61 nodes, zero errors, eight existing
+  explained Hochschild warnings and 17 explicit coverage skips. The 19 real Lean
+  smoke/export tests passed. Two skips cover a newly registered document with no
+  node sources and no cache; [the exception does not apply to malformed sources
+  or leftover caches](Troubleshooting#a-newly-registered-document-has-no-nodesjson).
+- `make site`: exit 0 with budgets passing, 145.0 KiB entry JavaScript gzip and a
+  4.4 MiB generated site; this is a local build, not a deployment claim.
+
+`docs/IMPLEMENTATION.md` and the local `build/workflow-validation/` logs retain
+the precise evidence and earlier failures. Missing-context skips are not counted
+as exercised checks. This acceptance does not resume paused literature work,
+create real mathematical approval, or publish the tested source.
+
+## Backup-routing follow-up
+
+A later November 4 follow-up corrects `homalg backup` source selection in
+`tools/homalg/lifecycle.py`. The final locally tested source-ledger revision is
+`aa869dc88c7b933cbe4b9c8bc1a21702823de2ae`, authored by `/root/task_inventory` and
+independently reviewed by `/root/ce_registration_review`. The backup-specific
+prose describes this frozen source contract; it does not claim that the older
+pinned source links, an installed wheel or remote main already contain it.
+The CLI syntax and command count do not change. The companion contract location
+is [ENGINE.md, Publication boundary](https://github.com/YijunYuan/homalg-db/blob/main/docs/ENGINE.md#publication-boundary);
+that moving link is not a release attestation.
+
+With an existing valid engine source ledger, archive commits and the work-backup
+push use that ledger and preserve user Git HEAD/index. Private source Git pushes
+separately from its own checkout. Without a ledger, ordinary user-Git backup
+remains. Invalid/redirected ledgers fail rather than fall back. A work-backup remote
+must resolve to one target distinct from configured public-origin fetch/push URLs.
+Pushes are never forced, and non-fast-forward failures retain evidence and local
+history. The change does not reroute claims, submission or numeric status.
+
+This fixes a discovered limitation: the legacy run0012 after-session hook created
+a local discussion-archive commit in user Git before a subsequent backup failure.
+That user history was retained. The earlier dual-worker test's unchanged HEAD/index
+result remains true for that fixture only; it must not be generalized to run0012.
+The old user-HEAD mutation was reproduced by a real temporary dual-Git regression.
+Independent review also reproduced an initial guard defect with different public
+origin fetch/push URLs. The final guard rejects that probe and ambiguous multiple
+backup targets. The reviewer ran 15 backup tests and four additional actual local
+Git scenarios, checking private-checkout routing, user HEAD/index/config, failure
+operations and retained earlier effects. These are correctness checks, not
+performance benchmarks, live authentication or literature acceptance.
+
+Final checks passed: 523 Python tests, 17 skipped and one existing warning, plus
+38 site tests; security, Ruff, formatting, generated types, lint and fixture checks.
+Validation returned zero errors for four documents/61 nodes, eight existing
+Hochschild warnings and 17 explicit coverage skips, with 19 actual Lean smoke/export
+tests passed. Site budgets passed at 145.0 KiB entry gzip and 4.4 MiB total. The local
+`build/backup-ledger-fix/final-report.json` has SHA-256
+`237bec7171efaa789f148642a73cff3e2b99ec1523753d53cc7b2798fab19370`; the independent
+`build/backup-ledger-fix/independent-ce-review/review.json` has SHA-256
+`612002fb9aa4a1e069e5a45f071227bf5821e1679b4adfe02825b5295a1c0291`.
+These are ignored local evidence paths, not public links. The companion
+`docs/IMPLEMENTATION.md` records precise log hashes and review scope. Live
+installation, production backup and interrupted-task recovery require their own
+receipts and are not claimed by this verification.
+
+## Planning and status-history follow-up
+
+A subsequent November 4 change reduces repeated input reads in HomAlg planning
+and validation. It starts from local main source-ledger revision
+`333403f9c8fadd5454e044d0733fa6470cfa28e0`. It adds no CLI options, changes no
+command count and leaves the Horizon version at `0.1.5+homalg.1`. Historical
+pinned links and installed wheels do not establish that this follow-up is present.
+
+One validation `Context` pins each document's already-fetched status ref to a
+commit object ID and reuses its validated history, including a missing-ref result.
+Every node's applicable scope test still evaluates claim, policy, time and
+effective expiry. Each planning call separately reads authored node headers and
+inventory occurrence ranks once, preserving selection, source order, all task
+`node_ids` and rendered objectives. New contexts/calls reread their inputs.
+There is no persistent or process-wide cache. Task completion, fast/full
+validation, transcription reconciliation, proof deferral, review gates and all
+three export input snapshots are unchanged. See [System Architecture](System-Architecture#repeated-reads-within-one-operation)
+and [Parallel Workflow](Parallel-Workflow#choosing-the-next-task-and-proof-scope).
+
+The author ran three alternating old/new microbenchmark pairs against isolated,
+fictional inputs: 156 nodes, 18 chapters, 77 transcription chunks and five local
+status commits. The old modules came directly from the baseline revision above.
+
+| Measured operation | Old median | New median | Observed work per invocation |
+| --- | --- | --- | --- |
+| Proposal construction | 61.822 s | 0.425 s | Header reads/parses 25,584 to 156; inventory reads 164 to 1; all 108 proposals identical |
+| Scope rule | 2.182 s | 0.262 s | Git subprocesses 1,092 to 8; all 156 findings identical |
+
+Fixture source bytes were unchanged. Proposal construction used fixed fictional
+transcription states and missing task records to isolate that operation; it did
+not time production prerequisite validation. The paired runs shared a process,
+and operating-system caches/CPU contention were not controlled. These results do
+not measure an entire CE hook, formalization task, Lean build or production
+speedup. The earlier hook's 277-second interval also included other hook steps
+and cannot be assigned to planning alone.
+
+The ignored local `build/planning-read-optimization/benchmark-result.json` has
+SHA-256 `9d342cfde1e4aec0069742bb98cce38f9c93feeceaa77bdb12ec0f8527c339f8`.
+The reproducible script, raw samples and historical failed test run are retained
+beside it. Independent reviewer `/root/locate_wiki` checked the frozen runtime:
+40 targeted tests and 11 independent composite/supplemental cases passed, with
+no blocking findings. These included exact task/objective parity, prerequisite
+evaluation, actual Git ref races and matching fast/full-no-build findings.
+
+The implementation checkout's final required checks all returned exit 0:
+
+- `make test`: 542 Python tests passed, 17 skipped and one existing Starlette/httpx
+  warning; 38 site tests passed. This run's `npm ci` reported 12 moderate dependency
+  advisories. Dependency lockfiles were unchanged; no audit fix or upgrade is
+  included in this change.
+- `make validate`: zero errors, eight existing warnings and 17 explicit coverage
+  skips; all 19 actual Lean smoke/export tests passed. Skipped context is not
+  counted as successfully exercised coverage.
+- `make site`: budgets passed at 145.0 KiB entry gzip and 4.4 MiB total. The first
+  complete log was preserved and the target was repeated once to capture its
+  actual exit receipt after the original tool response was truncated.
+
+Local evidence in `build/planning-read-optimization/` includes
+`required-checks.json`, SHA-256
+`053b1a8b970caa80887b2694e2003e3fe667d20ad531ab48e914eb3bcc2bc205`,
+and `independent-locate_wiki/review.json`, SHA-256
+`4cbedd6bb05997f0aeaffe7fb13ed87f504a92ee8b1c0ce8f06139348a1fc337`.
+The companion source checkout's `docs/IMPLEMENTATION.md` retains the precise
+source/log hashes and review scope. This acceptance establishes the narrow
+tooling change in that checkout. It does not establish deployment, a production
+hook speedup, or acceptance of CE source or mathematics. Live work retains its
+ordinary independent reviews and session gates.
+
+## Lanes and settlement update (2026-11-05)
+
+This update adds concurrent lanes (`horizon run --lanes N`, defaulting to `workspace.scheduler.max_parallel_sessions` in isolated mode), configurable `workspace.session_generated` paths, node-level settlement in the after-session hook, `homalg workflow settle`, dispute isolation in statement batching, exclusive scheduling for disputed units and private transcription, isolated-session support for native draft workers, and planning reuse of parsed task files and the review policy. The template now enables three isolated lanes. See [Parallel Workflow](Parallel-Workflow#concurrent-lanes), [Configuration Reference](Configuration-Reference#generated-horizon-workspace), [CLI: Workflow](CLI-Workflow#homalg-workflow-settle) and [Troubleshooting](Troubleshooting#a-lane-sessions-landing-was-refused).
 
 ## Compatibility baseline
 

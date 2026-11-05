@@ -4,6 +4,20 @@ Start with the smallest observation that distinguishes the failure: the installe
 
 The examples below assume the installed environment from [Installation and Quick Start](Installation-and-Quick-Start). Replace illustrative document, task and run IDs with real records. Commands that publish or change state are explicitly identified.
 
+## Frozen delivery or draft worker refused
+
+| Symptom | Evidence to inspect | Correct response |
+| --- | --- | --- |
+| Author handoff stale | Task objective/scope, author inputs and dependencies | Create a new delivery after assessing changed inputs; repeat affected review |
+| Batch snapshot stale | Exact source/report fingerprints, filesystem identity/times, toolchain | Preserve old evidence; freeze current inputs only after actual review is current |
+| Pending agent lock renewal | `prepare` validation and `pending_review_renewal` | Obtain real independent review; do not downgrade a human lock or another error |
+| Worker check fails | Actual stdout/stderr/result and input hashes | Fix only owned source; rerun the real check with a stable baseline |
+| Promotion refused | Owned-file conflict, changed dependency/task contract, active run | Coordinate a new valid baseline; retire a non-recovery draft explicitly and create a new ID if needed; do not overwrite another worker's changes |
+| Transaction recovery required | `promotion.json` or fidelity transaction journal | Preserve conflicting files and journal for coordinated recovery; do not delete the marker to bypass it |
+| Stage check passed but task not accepted | Hook log, private/scope result, validation, evaluation and actual task state | Return control from the native lead; let the engine finalize, then have the outer coordinator inspect the actual result. Do not infer success from one process exit |
+
+See [Parallel Workflow](Parallel-Workflow) for the required order and limits.
+
 ## Collect a useful first report
 
 From the checkout root:
@@ -108,6 +122,20 @@ Exit 4 is the scope protocol. Preserve the report and inspect the named paths ag
 
 Ordinary `after-session` stdout is intentionally silent, even with `--json`. Inspect `hooks.log` and the validation overlays described in [CLI Lifecycle](CLI-Lifecycle). A successful validation result does not guarantee that a deferred network backup/status publication happened.
 
+### A batch stays blocked by one node
+
+A statement unit whose other nodes are locked can be held by a single node, for example one with an open proof dispute. The after-session hook settles plain generated units automatically. For an older or extended task, inspect `homalg workflow settle KEY --json`, then name the task with `--task TASK --apply` while the engine is idle. Settlement reports `unattributable failures` when a document-wide check failed; fix that first.
+
+### A lane session's landing was refused
+
+`Session integration refused` in the local inbox means the canonical copy of a file the session changed was modified while it ran. The session checkout is preserved at the reported `recovery_path`. If the file is one every session regenerates, add its pattern to `workspace.session_generated`; otherwise re-queue the task after inspecting both versions. `external symlink cannot land` indicates mounts leaking into the session ledger; check that the engine includes the absolute-path fix in [Parallel Workflow](Parallel-Workflow#concurrent-lanes).
+
+A lane run that stops making progress with defunct `horizon` children usually means code reached from the run loop forked from the multithreaded process. Process pools in the engine must use the `spawn` start method; kill the run, then restart lanes, which re-queues the orphaned tasks.
+
+### Lanes stay idle
+
+Lanes wait while any lane is active and stop once nothing is runnable. A highest-priority exclusive task (private transcription or a disputed unit) makes lanes drain before it starts. Check `horizon task list --json` for queued tasks with a `dispatch_hold`, a `finalization_hold` or overlapping write sets, and `horizon ps --json` for the live lane runs.
+
 ### Builds wait or report an active run
 
 Inspect `horizon ps --json` and the actual process. Let legitimate builds finish. Stop a known run deliberately only when appropriate; `horizon ps --kill RUN_ID` changes live execution state. Do not delete lock files while a process owns them or manually set `HOMALG_BUILD_LOCK_HELD` to bypass serialization. A lock filename by itself is not proof that a process still owns the operating-system lock.
@@ -115,6 +143,27 @@ Inspect `horizon ps --json` and the actual process. Let legitimate builds finish
 Human commands require an actual idle interactive terminal and fail closed if inactivity cannot be verified. Resolve the engine state first. A forged TTY, piped `yes`, removed session marker, or hand-edited human record is not a recovery procedure.
 
 ## Compilation, fidelity, and metadata
+
+### A newly registered document has no nodes.json
+
+Registration initially publishes `document.yaml` and `claim.yaml`; it need not
+invent a node or generated cache. In the workflow source update, full validation
+reports `nodes-json-fresh:KEY:no-node-modules` and
+`nodes-json-stale:KEY:no-node-modules` as explicit per-document coverage skips
+only if both the node sources and existing cache are absent. This is unavailable
+coverage, not successful compilation or mathematical review.
+
+A first source file with a bad header still counts as a source and does not obtain
+this exception. An old/invalid cache, or a cache left behind after all source
+nodes were deleted, also remains subject to the normal checks. The fast stale
+check compares the current node-ID set as well as recorded source/toolchain
+inputs. Inspect and repair the actual source/cache disagreement through normal
+generation; do not delete a cache or create a placeholder declaration merely to
+suppress a finding. All other applicable registration checks remain active.
+
+This registration boundary differs from `workflow prepare`: author preflight
+explicitly defers derived-cache consistency, while final stage/session validation
+still checks it whenever node/cache evidence exists.
 
 | Symptom | Diagnosis / repair |
 | --- | --- |
@@ -144,9 +193,17 @@ Unsupported conflicts are aborted and recorded for attention. Inspect the record
 
 ### Backup returned success but nothing was uploaded
 
-Read `data.backed_up` and the reason. Throttling and documented deferred/no-op cases can return success without a push. `--force` bypasses the ordinary interval, not permission or destination checks. A backup may first archive discussions and create local commits; inspect Git history even if the later network step fails.
+Read `data.backed_up` and `reason`. Throttling and documented deferred/no-op cases can return success without a push. `--force` bypasses the ordinary interval, not destination or fast-forward checks. Inspect `source`, `source_commit` and any failed `operation`; archive commits and an earlier private-source push can remain even when a later network step fails.
 
-The private backup remote must differ from the public origin. Configure the intended authorized private destination. Do not point the fallback at the public source repository to make the command succeed.
+Under the [local routing fix](Manual-Version-and-Coverage#backup-routing-follow-up), an existing `.archon-horizon/vcs/workspace.git` receives source archive commits and supplies work-backup history. User Git HEAD/index are preserved by that route. With no ledger the ordinary user-Git route remains; an invalid/symlinked ledger or inherited Git repository/index redirection is refused rather than treated as absence. Check the actual installed HomAlg source revision, not only the unchanged Horizon version.
+
+A named work-backup remote must resolve to one push destination, distinct from every configured public-origin fetch/push URL. Multiple destinations are rejected. Configure the intended authorized private target; do not redirect private work to public origin to make the command succeed. The private literature checkout separately pushes its current named branch to its own origin from its own working directory.
+
+### Backup reports `non-fast-forward`
+
+The old remote branch may contain user-Git history while the corrected backup now sends the independent source ledger. The command returns `backed_up: false`, `reason: non-fast-forward` and the failing `operation`; it never forces the push. Preserve local commits, the remote branch and failure evidence. Compare the actual source and destination histories, then obtain the required authorization for a deliberate recovery or a different private destination. Repeated `--force` only bypasses throttling and cannot resolve divergence.
+
+The legacy run0012 hook did write an archive commit to the user's Git before a later backup failed. That commit was retained, not reset. Prospective preservation by the fix must not be reported as preservation throughout that historical run. A later interrupted recovery also remains incomplete until its real hook results and task state have been checked.
 
 ### Submission fails after performing work
 

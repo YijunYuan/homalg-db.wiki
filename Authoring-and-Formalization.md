@@ -4,6 +4,17 @@ HomAlgDB records what a particular document says and how it argues. A correct Le
 
 Use [Node Metadata Reference](Node-Metadata-Reference) for every header field, [Document and Data Contracts](Document-and-Data-Contracts) for document/inventory schemas, and [Status and Fidelity](Status-and-Fidelity) for derived states. The commands here are practical examples; their full options are in [CLI Authoring](CLI-Authoring), [CLI Literature](CLI-Literature) and [CLI Pipeline](CLI-Pipeline).
 
+## Stable deliveries and independent review batches
+
+The [parallel workflow](Parallel-Workflow) adds isolated draft workers and frozen
+input handoffs without changing the source-to-Lean contract. Finish and check a
+bounded node set, promote only its authorized files at an idle boundary, and run
+`workflow prepare` in the canonical checkout. Keep its inputs fixed while actual
+independent reviewers inspect every node and required honesty boundary. Freeze
+completed reports separately with `workflow review-snapshot`, then register each
+same-provenance batch with one fresh export and distinct per-node locks. A
+snapshot or compilation does not grant source fidelity or resolve a source error.
+
 ## 1. Start from a registered document and an authorized task
 
 A genuinely new document is registered separately from its formalization claim:

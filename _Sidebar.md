@@ -10,6 +10,7 @@
 
 - [Claim tasks and collaborate](Task-Claiming-and-Collaboration)
 - [Agent workflows](Agent-Workflows)
+- [Parallel workflow](Parallel-Workflow)
 - [Author and formalize](Authoring-and-Formalization)
 - [Human intervention and reviews](Human-Intervention-and-Reviews)
 
@@ -28,6 +29,7 @@
 - [Authoring](CLI-Authoring)
 - [Collaboration](CLI-Collaboration)
 - [Engine](CLI-Engine)
+- [Workflow and draft workers](CLI-Workflow)
 - [Lifecycle](CLI-Lifecycle)
 - [Literature](CLI-Literature)
 - [Evolution](CLI-Evolution)

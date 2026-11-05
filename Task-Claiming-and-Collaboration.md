@@ -6,6 +6,16 @@ The examples use the illustrative registered document `Example2000`. Replace it 
 
 This manual was checked against HomAlgDB [`553c3187b3f572cb1d6ed2cfcbef94a87f42715a`](https://github.com/YijunYuan/homalg-db/tree/553c3187b3f572cb1d6ed2cfcbef94a87f42715a) and the separate Horizon fork [`df21eed9a35ff3e87dde4f1031d66ee83508392b`](https://github.com/YijunYuan/homalg-horizon/tree/df21eed9a35ff3e87dde4f1031d66ee83508392b), tagged `v0.1.5-homalg.1`. The installed engine reports `v0.1.5+homalg.1`.
 
+## Draft ownership is additional local coordination
+
+The [workflow source overlay](Parallel-Workflow) provides `homalg workspaces`
+for disjoint, isolated node drafts. A worker reserves explicit local files; it
+creates neither a public claim nor a native task lease. Binding `--task` derives
+or restricts ownership to that task's existing file scope. Promotion checks the
+actual task contract, dependency baseline and compile evidence at an idle locked
+boundary and commits only to the source ledger. It cannot widen the claim or
+replace final independent reviews and session gates.
+
 ## 1. Four different kinds of ownership
 
 | Object | Owner or authority | How it is obtained | What it does not grant |
@@ -95,6 +105,14 @@ The last two rules protect the acceptance of claim PRs; they do not replace the 
 
 Effective expiry is computed from the stored `expires_at` and accepted status publications, in chronological order. A valid publication made before or at the currently effective expiry can extend expiry to at least that publication time plus 14 days. It does not add 14 days for every publication. A publication after the uninterrupted claim has expired cannot resurrect it.
 
+In the [planning/status-history follow-up](Manual-Version-and-Coverage#planning-and-status-history-follow-up),
+a validation context reads each document's locally available status history once,
+at a pinned commit object ID; an absent ref stays absent within that context.
+Each node's applicable scope check still evaluates claim, policy, time and expiry.
+A new context reads the current local ref. This reuse performs no network fetch
+and does not change claim acquisition, renewal or submission's live ownership
+checks. See [the architecture boundary](System-Architecture#repeated-reads-within-one-operation).
+
 For example, a claim expiring on December 1 with a valid November 28 publication can remain active until December 12. A December 20 publication cannot bridge the resulting gap. Publications from the wrong holder, for another document, before the claim's start, with invalid schema, or more than ten minutes in the future are ignored. Accepted slight future timestamps are clamped to the evaluation time.
 
 Request an explicit renewal before expiry:
@@ -127,7 +145,8 @@ A task name has the form `DocKey.STAGE.N`. The number is generated from source s
 ```sh
 horizon run Example2000.T.1 --rounds 1
 # Or let the scheduler select all eligible queued tasks:
-horizon run '*' --rounds 1
+homalg workflow next Example2000 --json
+horizon run ACTUAL_READY_TASK --rounds 1
 ```
 
 Quote `'*'` so the shell does not expand it into filenames. Prefer generated HomAlg tasks for formalization: an ad hoc `horizon run .` does not acquire a document claim or create the missing HomAlg stage metadata.
