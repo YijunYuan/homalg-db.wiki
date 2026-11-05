@@ -5,6 +5,8 @@ These commands describe the [workflow optimization source overlay](Manual-Versio
 ## Commands
 
 - [homalg workflow next](#homalg-workflow-next)
+- [homalg workflow settle](#homalg-workflow-settle)
+- [homalg workflow handoffs](#homalg-workflow-handoffs)
 - [homalg workflow prepare](#homalg-workflow-prepare)
 - [homalg workflow review-snapshot](#homalg-workflow-review-snapshot)
 - [homalg workflow verify](#homalg-workflow-verify)
@@ -36,6 +38,7 @@ Options:
   --help            Show this message and exit.
 
 Commands:
+  handoffs         List a task's recorded author deliveries and whether...
   next             Read-only ranking; no task creation, priority mutation...
   prepare          Freshly compile and validate a scoped author delivery...
   review-snapshot  After real reports exist, freeze the final batch...
@@ -134,6 +137,7 @@ Close queued or blocked tasks whose exact stage evaluation already passes, and s
 | `--task` | text | no | omitted | yes | Act on exactly these tasks, including ones whose objective was extended. |
 | `--apply` | flag | no | `false` | no | Write the changes; refuses while a Horizon run is live. |
 | `--refresh-export` | flag | no | `false` | no | Refresh the compiled export through the shared build lock first. |
+| `--replan` | flag | no | `false` | no | Also cancel queued or blocked statement units planned before the [author/review split](Parallel-Workflow#author-and-review-units) and hand their unsettled nodes back to planning, which creates author units. |
 | `--repo`, `--json`, `--strict` | | no | | no | Common options. |
 
 ### Example
@@ -141,9 +145,32 @@ Close queued or blocked tasks whose exact stage evaluation already passes, and s
 ```sh
 homalg workflow settle Example2000 --json                       # what would change
 homalg workflow settle Example2000 --task Example2000.STMT.UnitBatch_0123456789ab --apply --json
+homalg workflow settle Example2000 --replan --apply --json      # upgrade pre-split units
 ```
 
-Each action is `close`, `settle` or `none` with its reason. A settlement records the retained and released primaries, the failures that caused the release and the released files on the task; `created_tasks` lists units created for released primaries whose interfaces are already accepted. Other released primaries get units when planning finds them ready.
+Each action is `close`, `settle`, `replan` or `none` with its reason. A settlement records the retained and released primaries, the failures that caused the release and the released files on the task; `created_tasks` lists units created for released primaries whose interfaces are already accepted. Other released primaries get units when planning finds them ready. A replanned unit is cancelled with a settlement entry marked `replanned` that releases all of its primaries; accepted nodes stay accepted, and the new author units inherit the source task's appended guidance. A unit created again for the same nodes gets an `_r2`, `_r3`, ... suffix.
+
+## homalg workflow handoffs
+
+**Effects:** read-only, except copies written below `build/` with `--copy`.
+
+List the author deliveries relevant to a task and whether each is still current. For a review unit these are the deliveries it was created for; for an author unit, its own recorded deliveries. `--copy DIR` copies each delivery below `build/` so that `review-snapshot` and `review-fidelity-batch` can name it from the checkout in which they run.
+
+### Arguments and options
+
+| Argument or option | Type | Required by parser | Default when omitted | Repeat | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `TASK_ID` | text | yes | — | no | Registered author or review unit. |
+| `--copy` | path | no | omitted | no | Directory below `build/` for copies of the deliveries. |
+| `--repo`, `--json`, `--strict` | | no | | no | Common options. |
+
+### Example
+
+```sh
+homalg workflow handoffs Example2000.STMT.Review_0123456789ab --copy build/review-inputs --json
+```
+
+**Result data:** `handoffs`, each with `task`, `path`, `author_session`, `node_ids`, `fresh`, the `reason` when it is not, and `copy` when copied. A delivery that is not fresh returns its nodes to authoring; do not register reviews against it.
 
 ## homalg workflow prepare
 

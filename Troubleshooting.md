@@ -130,6 +130,14 @@ A statement unit whose other nodes are locked can be held by a single node, for 
 
 `Session integration refused` in the local inbox means the canonical copy of a file the session changed was modified while it ran. The session checkout is preserved at the reported `recovery_path`. If the file is one every session regenerates, add its pattern to `workspace.session_generated`; otherwise re-queue the task after inspecting both versions. `external symlink cannot land` indicates mounts leaking into the session ledger; check that the engine includes the absolute-path fix in [Parallel Workflow](Parallel-Workflow#concurrent-lanes).
 
+### A run died and its session's work is not in the workspace
+
+A killed or reaped run leaves its isolated checkout under `.archon-horizon/session-worktrees/<id>/` and its task `running`. Lane start re-queues the task but does not land the checkout. Before restarting lanes, run `horizon sessions list` and land each preserved checkout with `horizon sessions land ID` (try `--dry-run` first). See [Recovering an interrupted session](Parallel-Workflow#recovering-an-interrupted-session). `parent changed while session ran` means the canonical file was edited meanwhile; inspect both versions before deciding. Do not copy files out of the checkout by hand: that skips the conflict check and the after-session hooks.
+
+### A node keeps returning to authoring
+
+A delivery is invalidated when any input it depends on changes: the node's import and dependency closure, the toolchain or review-policy files, `document.yaml`, the schema files, or its selected inventory and transcription pages. `homalg workflow handoffs TASK --json` reports `fresh: false` with the reason. A node whose review failed twice is parked; it needs a decision rather than another author unit.
+
 A lane run that stops making progress with defunct `horizon` children usually means code reached from the run loop forked from the multithreaded process. Process pools in the engine must use the `spawn` start method; kill the run, then restart lanes, which re-queues the orphaned tasks.
 
 ### Lanes stay idle

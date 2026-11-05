@@ -174,6 +174,10 @@ ordinary independent reviews and session gates.
 
 This update adds concurrent lanes (`horizon run --lanes N`, defaulting to `workspace.scheduler.max_parallel_sessions` in isolated mode), configurable `workspace.session_generated` paths, node-level settlement in the after-session hook, `homalg workflow settle`, dispute isolation in statement batching, exclusive scheduling for disputed units and private transcription, isolated-session support for native draft workers, and planning reuse of parsed task files and the review policy. The template now enables three isolated lanes. See [Parallel Workflow](Parallel-Workflow#concurrent-lanes), [Configuration Reference](Configuration-Reference#generated-horizon-workspace), [CLI: Workflow](CLI-Workflow#homalg-workflow-settle) and [Troubleshooting](Troubleshooting#a-lane-sessions-landing-was-refused).
 
+## Author/review split update (2026-11-05)
+
+This update separates statement authoring from review. Author units (default 12 primaries, author groups of four) run only scoped checks and deliver compiled handoffs; review units (up to 16 primaries, priority `urgent`) review and register them, with one reviewer writing both the fidelity and honesty blocks. Deliveries are portable across isolated checkouts and are invalidated only by inputs they depend on. Other additions: `homalg workflow handoffs`, `homalg workflow settle --replan`, scoped export in preparation and registration, `workspace.health` thresholds, a narrower closing honesty rule in the engine prompt, and `horizon sessions list|land` for landing the checkout of an interrupted isolated session. The final gates are unchanged. See [Parallel Workflow](Parallel-Workflow#author-and-review-units), [CLI: Workflow](CLI-Workflow#homalg-workflow-handoffs), [Configuration Reference](Configuration-Reference#generated-horizon-workspace) and [Troubleshooting](Troubleshooting#a-run-died-and-its-sessions-work-is-not-in-the-workspace).
+
 ## Compatibility baseline
 
 | Component | Documented baseline |

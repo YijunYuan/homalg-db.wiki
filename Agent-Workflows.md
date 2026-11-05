@@ -19,6 +19,12 @@ subset per delivery; never
 invent one author session for work written by several agents. A reviewer hash
 checker is not an independent mathematical reviewer.
 
+With the statement frontier enabled, statement work is split into
+[author and review units](Parallel-Workflow#author-and-review-units). An author
+unit writes, compiles and delivers; it runs only scoped checks and leaves review
+to a separate review unit. The generated objectives come from
+`horizon/tasks/statement-author.md` and `horizon/tasks/statement-review.md`.
+
 `homalg plan KEY --proofs deferred` persists statement-only scheduling for new
 proof tasks. Existing PROOF tasks remain unchanged. `homalg workflow next KEY`
 returns read-only recommendations; select a real ready native task explicitly.
@@ -207,7 +213,7 @@ The planner additionally controls eligibility: reviewed pages precede inventory;
 
 **PROOF task completion is not synonymous with “all proofs finished.”** The evaluator accepts a fresh `proof-complete` node, a confirmed error, or a fresh `statement-complete` node with at least three distinct session-tagged `attempt:` comments. It also closes locally proved nodes whose outstanding in-task dependencies are already settled. These rules bound work and retain honest unresolved mathematics. The public node still exposes its real compiled state and remaining obligations.
 
-Separately, the after-session progress counter blocks a task after three consecutive sessions without stage-relevant evidence progress. These are different counters: distinct recorded mathematical attempts can settle a statement-level proof task; repeated sessions with no evidence progress can block a task. Neither count manufactures a proof. [Planner](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/planning.py), [stage evaluator](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/stages.py), [progress handling](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py).
+Separately, the after-session progress counter blocks a task after three consecutive sessions without stage-relevant evidence progress; each such session also lowers its priority unless other unaccepted statements depend on its nodes. These are different counters: distinct recorded mathematical attempts can settle a statement-level proof task; repeated sessions with no evidence progress can block a task. Neither count manufactures a proof. [Planner](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/planning.py), [stage evaluator](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/stages.py), [progress handling](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/lifecycle.py).
 
 ## 4. The inner loop for an agent
 
@@ -271,6 +277,7 @@ Do not invoke `after-session` manually inside the native lead session. An explic
 | Stale statement/foundation lock | Current source, review report and compiled hashes | Have an independent reviewer examine the new content and record a new review |
 | Private push or numeric status push failed | `hooks.log`; local commits remain | Retry the configured backup/publication after resolving connectivity/ownership |
 | Concurrent landing conflict | Session metadata and preserved recovery checkout | Review both versions and land a deliberate resolution; do not overwrite the canonical worktree |
+| Run died before an isolated session landed | `horizon sessions list` | `horizon sessions land ID` on an idle engine; see [Parallel Workflow](Parallel-Workflow#recovering-an-interrupted-session) |
 
 An operator can requeue a task after addressing its actual blocker:
 
@@ -320,7 +327,8 @@ You did not author the current statements. Read the page images, reviewed transc
 foundation boundary and latest compiled declarations. Follow definitions recursively to that boundary.
 Compare every hypothesis, quantifier, construction and conclusion; inspect proof-route differences.
 For structures/classes/instances, also check hidden theorem assumptions, vacuity and sorry/axiom dependence.
-Append substantive source-fidelity and required honesty blocks with actual session provenance.
+Append substantive source-fidelity and required honesty blocks with actual session provenance;
+the same reviewer writes both blocks for its nodes.
 Use partial/mismatch/unverified/needs-adjudication when appropriate; do not invent satisfactory evidence.
 Only after satisfactory independent review, run the policy-enabled review command with matching identities.
 Escalate unresolved mathematical/source disagreements locally; do not impersonate a human.

@@ -68,6 +68,37 @@ Some work must run alone in the canonical workspace: private transcription and o
 
 Landing, outer hooks, task-state writes and claims are serialized under the workspace boundary lock; builds and exports stay serialized by the shared check lock. A fatal engine stop such as a usage limit stops every lane after its current session. `--resume` continues one run only; restart lanes with `horizon run '*' --lanes N`, which re-queues orphaned `running` tasks when no run process is alive. An interrupted isolated session's unlanded checkout stays under `session-worktrees/` for recovery.
 
+### Recovering an interrupted session
+
+A run process that dies (killed, reaped, host restart) leaves its isolated checkout preserved and its task `running`. Land the checkout before restarting lanes, while no run is live:
+
+```bash
+horizon sessions list                      # checkouts, owning session, landed or not
+horizon sessions land ID --dry-run         # files that would land
+horizon sessions land ID                   # conflict-checked landing + after_session hooks
+```
+
+Recovery lands the checkout with the same conflict checks as a normal session end, then runs the `after_session` hooks, which judge and settle the task. A checkout that already landed only gets the hooks it missed. A task left `running` returns to `queued` first; recovery never records a terminal status. The owner is the session that recorded the checkout id when it started. For older sessions it is the unfinished session with the same start commit whose task scope covers every changed file. An unknown or ambiguous owner must be named with `--session RUN/SESSION`; changes outside the task scope refuse the landing.
+
+## Author and review units
+
+With the statement frontier enabled (`homalg plan KEY --statement-frontier`), statement work runs as two kinds of unit. Writing and reviewing in separate sessions lets a lane start the next authoring unit while an earlier delivery waits for review, and gives each reviewer a fixed, compiled input.
+
+| Unit | Created by planning for | Size | Complete when |
+| --- | --- | --- | --- |
+| Author (`phase: author`, priority `high`) | Ready nodes needing authoring | Up to `--statement-batch-size` primaries (default 12), split into author groups of at most four | Every owned node has a current compiled delivery |
+| Review (`phase: review`, priority `urgent`) | Current deliveries awaiting review | Up to 16 primaries; one author delivery is never split | The ordinary statement gate passes: current satisfactory locks and full compiled evidence |
+
+**Author units.** The lead dispatches one node-writer per author group, collects the isolated deliveries and runs only scoped checks: `homalg validate --file`, `horizon check` on the unit's modules, then `homalg workflow prepare` or `prepare-batch`. Preparation builds and exports only the unit's modules and validates the unit with its dependency closure; the engine's outer hook still validates the whole document. Docstrings keep the full source statement and the source's natural-language proof. A ready handoff is recorded under `.archon-horizon/overlay/handoffs/<task>/`.
+
+**Review units.** The lead copies the deliveries with [`homalg workflow handoffs TASK --copy DIR`](CLI-Workflow#homalg-workflow-handoffs) and dispatches source-fidelity reviewers. One reviewer writes both the fidelity block and, where the policy requires it, the honesty block for a node, so no separate honesty reviewer runs. A mismatch is repaired by a new author session with a fresh `prepare` and reviewed again by a different reviewer. Each reviewer's nodes are registered together.
+
+**Freshness.** A delivery binds the nodes' import and dependency closure, the toolchain and review-policy files, `document.yaml`, the schema files and the selected pages of the inventory and transcription manifest, all named relative to the workspace. Other nodes, other chapters, taxonomy additions or the checkout in which it was made do not invalidate it. Any input it depends on does, and its nodes return to authoring.
+
+**Node states.** Each primary node is in one derived state: settled, active (an open task covers it), awaiting review, parked or needing authoring. A node whose review failed goes back to authoring with the review comments; a second failure parks it for a decision. An open dispute on a delivered node also parks it; planning never sends it to review.
+
+**Upgrading a running document.** On an idle engine run `homalg plan KEY --statement-batch-size 12`, then [`homalg workflow settle KEY --replan --apply`](CLI-Workflow#homalg-workflow-settle). Replanning cancels queued or blocked statement units planned before this split and hands their unsettled nodes back to planning; accepted nodes stay accepted. Tasks whose objective was extended by hand are reported and left alone.
+
 ## Node-level settlement
 
 A statement unit batches independent primaries so their shared checks run once. When the exact stage evaluation fails only on some primaries, the outer hook narrows the unit to the primaries that already pass and re-runs the identical evaluation on the narrowed unit. If it passes, the narrowed unit is accepted and the remaining primaries are released to the frontier, which creates a unit for each as soon as its statement interfaces are accepted. Settlement refuses when a failure cannot be attributed to one scoped primary (document validation, export freshness, foundations, cycles), when the narrowed unit fails on its own, or when nothing would remain. Planning never batches a node with an open dispute together with other nodes.

@@ -265,6 +265,9 @@ The [workflow optimization overlay](Manual-Version-and-Coverage#workflow-optimiz
 | `--author-session` | text | no | omitted | no | Actual author session distinct from the independent reviewer session. |
 | `--no-claim` | flag | no | `false` | no | Bypass claims only for documents explicitly typed synthetic. |
 | `--proofs` | choice: deferred, included | no | inherited; otherwise included | no | Persist future proof-task planning; do not cancel existing tasks. |
+| `--statement-frontier` / `--no-statement-frontier` | flag | no | inherited | no | Persist node-granular statement units ([author and review units](Parallel-Workflow#author-and-review-units)) alongside the unchanged chapter gates. |
+| `--statement-node` | text | no | inherited | yes | Restrict the statement frontier to these primary node IDs. |
+| `--statement-batch-size` | integer 1–32 | no | inherited; otherwise 12 | no | Persist the maximum independent primaries per author unit. Review units take up to 16. |
 | `--help` | flag | no | false | no | Show help and exit without executing the operation. |
 
 ### Example
