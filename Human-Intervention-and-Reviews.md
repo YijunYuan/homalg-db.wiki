@@ -211,6 +211,16 @@ homalg dispute resolve Example2000.Thm_1 --via erratum --by HUMAN_LOGIN \
 
 All three routes use the human guard. Agents may prepare the evidence and proposed corrected content within scope; they may not mark the dispute resolved themselves. [Dispute lifecycle](https://github.com/YijunYuan/homalg-db/blob/553c3187b3f572cb1d6ed2cfcbef94a87f42715a/tools/homalg/disputes.py).
 
+### Applying an owner decision without a terminal command
+
+An owner who has already decided, for example in a conversation with the coordinator, does not need to run `dispute resolve`. The typed relay in `docs/OWNER_DECISION_REPLAY.md` applies the decision through a bounded receipt:
+
+1. The outer operator records the decision and relays it to the local inbox.
+2. At an idle boundary the operator adds a profile to `horizon/owner-decision-replays.json` and runs `homalg record-owner-decision`. The profile binds the node, the literal source, the evidence and the adopted correction. It may carry the correction itself in a `correction` field: the erratum deviation and, for a proof dispute, a Formalization-notes paragraph with labelled corrected displays.
+3. The native lead that owns the node runs `homalg dispute replay-owner-decision`. A pinned correction is written by the replay, so one session is enough. The unit then compiles and delivers, and independent review follows as usual.
+
+The receipt truthfully records the operator's attestation of the owner's prior direction. It is not a human signature or an independent review. Native sessions cannot mint a profile or receipt, and any change to the bound source or correction makes the receipt stale.
+
 ## 9. Resolve a disputed transcription page
 
 Routine mismatches are corrected and independently reviewed without a human. `needs-adjudication` instead marks the page `disputed` and creates a local request. Agents cannot reland/review their way around that decision boundary.
